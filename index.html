@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le Bouchon — Bistrot Parisien</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================
+       CSS VARIABLES & RESET
+    ========================================= */
+    :root {
+      --burgundy:    #5C1A1A;
+      --burgundy-dk: #3D0E0E;
+      --burgundy-lt: #7A2828;
+      --cream:       #F5EDD8;
+      --cream-dk:    #EAD9B8;
+      --gold:        #B8922A;
+      --gold-lt:     #D4A843;
+      --charcoal:    #1C1410;
+      --warm-mid:    #8C6A3F;
+      --text-body:   #2E1F0F;
+
+      --font-display: 'IM Fell English', serif;
+      --font-serif:   'Cormorant Garamond', serif;
+      --font-sans:    'Jost', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--cream);
+      color: var(--text-body);
+      font-family: var(--font-serif);
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; }
+    a   { color: inherit; text-decoration: none; }
+
+    /* =========================================
+       NOISE TEXTURE OVERLAY
+    ========================================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* =========================================
+       NAV
+    ========================================= */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 3rem;
+      background: transparent;
+      transition: background 0.4s, padding 0.4s;
+    }
+
+    nav.scrolled {
+      background: rgba(28, 20, 16, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 0.85rem 3rem;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      font-style: italic;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream-dk);
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--gold-lt); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold) !important;
+      border: 1px solid var(--gold);
+      padding: 0.5rem 1.25rem;
+      transition: background 0.25s, color 0.25s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--gold) !important;
+      color: var(--charcoal) !important;
+    }
+
+    .nav-cta::after { display: none !important; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 1px;
+      background: var(--cream);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Mobile nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 20, 16, 0.98);
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .mobile-nav.open { opacity: 1; }
+    .mobile-nav a {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--cream);
+      font-style: italic;
+      transition: color 0.2s;
+    }
+    .mobile-nav a:hover { color: var(--gold); }
+
+    /* =========================================
+       HERO
+    ========================================= */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--burgundy-dk);
+    }
+
+    /* Radial warm glow */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 70%, rgba(184, 146, 42, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, rgba(92, 26, 26, 0.6) 0%, var(--charcoal) 100%);
+    }
+
+    /* Decorative lines */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 2rem;
+      border: 1px solid rgba(184, 146, 42, 0.2);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeUp 1.2s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      animation: fadeUp 1.2s 0.1s ease both;
+    }
+
+    /* EDITABLE: hero title */
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(4.5rem, 12vw, 9rem);
+      color: var(--cream);
+      line-height: 0.9;
+      margin-bottom: 0.5rem;
+      font-style: italic;
+      animation: fadeUp 1.2s 0.2s ease both;
+    }
+
+    .hero-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0;
+      animation: fadeUp 1.2s 0.3s ease both;
+    }
+
+    .hero-ornament::before,
+    .hero-ornament::after {
+      content: '';
+      flex: 1;
+      max-width: 120px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold));
+    }
+
+    .hero-ornament::after {
+      background: linear-gradient(to left, transparent, var(--gold));
+    }
+
+    .hero-ornament-diamond {
+      width: 6px; height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    /* EDITABLE: hero tagline */
+    .hero-tagline {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(245, 237, 216, 0.7);
+      letter-spacing: 0.05em;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 1.2s 0.4s ease both;
+    }
+
+    .hero-cta {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      background: var(--gold);
+      padding: 1rem 2.5rem;
+      transition: background 0.25s, transform 0.2s;
+      animation: fadeUp 1.2s 0.5s ease both;
+    }
+
+    .hero-cta:hover {
+      background: var(--gold-lt);
+      transform: translateY(-2px);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeUp 1.4s 0.8s ease both;
+    }
+
+    .hero-scroll span {
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(245, 237, 216, 0.4);
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+      50%       { opacity: 1;   transform: scaleY(1); }
+    }
+
+    /* =========================================
+       SECTION SHARED
+    ========================================= */
+    section { padding: 7rem 2rem; }
+
+    .section-label {
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-style: italic;
+      line-height: 1.1;
+      color: var(--burgundy-dk);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-divider::before {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--gold);
+    }
+
+    .section-divider-dot {
+      width: 5px; height: 5px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       ABOUT
+    ========================================= */
+    .about {
+      background: var(--cream);
+    }
+
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .about-image-wrap {
+      position: relative;
+    }
+
+    .about-image-frame {
+      aspect-ratio: 3/4;
+      background: var(--burgundy);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-image-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 40%, rgba(184,146,42,0.25), transparent 60%),
+        linear-gradient(160deg, var(--burgundy-lt), var(--burgundy-dk));
+    }
+
+    /* Decorative photo placeholder motif */
+    .about-image-frame::after {
+      content: '❧';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 5rem;
+      color: rgba(245, 237, 216, 0.15);
+    }
+
+    .about-image-offset {
+      position: absolute;
+      bottom: -1.5rem; right: -1.5rem;
+      width: 60%;
+      aspect-ratio: 1;
+      background: var(--cream-dk);
+      border: 8px solid var(--cream);
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .about-image-offset::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--warm-mid);
+      opacity: 0.3;
+    }
+
+    .about-offset-tag {
+      position: absolute;
+      bottom: -1.5rem; left: -1.5rem;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.25rem;
+      font-weight: 500;
+    }
+
+    /* EDITABLE: about text */
+    .about-text {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--text-body);
+      margin-bottom: 2rem;
+    }
+
+    .about-text em {
+      font-style: italic;
+      color: var(--burgundy);
+    }
+
+    .about-stats {
+      display: flex;
+      gap: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--cream-dk);
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--burgundy);
+      font-style: italic;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--warm-mid);
+      margin-top: 0.3rem;
+    }
+
+    /* =========================================
+       MENU
+    ========================================= */
+    .menu {
+      background: var(--charcoal);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(92,26,26,0.4), transparent),
+        radial-gradient(ellipse 50% 50% at 20% 80%, rgba(184,146,42,0.08), transparent);
+    }
+
+    .menu .section-title { color: var(--cream); }
+    .menu .section-label { color: var(--gold); }
+
+    .menu-header {
+      text-align: center;
+      margin-bottom: 5rem;
+      position: relative;
+    }
+
+    .menu-categories {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .menu-tab {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.5rem;
+      border: 1px solid rgba(184,146,42,0.3);
+      color: rgba(245,237,216,0.5);
+      cursor: pointer;
+      transition: all 0.25s;
+      background: transparent;
+    }
+
+    .menu-tab.active,
+    .menu-tab:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(184,146,42,0.08);
+    }
+
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0;
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .menu-item {
+      padding: 2rem 2.5rem;
+      border-bottom: 1px solid rgba(245,237,216,0.07);
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .menu-item:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .menu-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-item-line {
+      flex: 1;
+      height: 1px;
+      background: rgba(245,237,216,0.1);
+      margin: 0 0.75rem 0.3rem;
+    }
+
+    /* EDITABLE: menu item name */
+    .menu-item-name {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--cream);
+      font-style: italic;
+    }
+
+    /* EDITABLE: menu item price */
+    .menu-item-price {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--gold);
+      white-space: nowrap;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+
+    /* EDITABLE: menu item description */
+    .menu-item-desc {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      color: rgba(245,237,216,0.4);
+      font-weight: 300;
+      letter-spacing: 0.03em;
+      line-height: 1.6;
+    }
+
+    /* =========================================
+       GALLERY
+    ========================================= */
+    .gallery {
+      background: var(--cream-dk);
+      padding: 7rem 0;
+    }
+
+    .gallery-header {
+      text-align: center;
+      padding: 0 2rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto;
+      gap: 0.5rem;
+      padding: 0 2rem;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .gallery-item {
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .gallery-item:nth-child(1) { grid-column: span 5; grid-row: span 2; }
+    .gallery-item:nth-child(2) { grid-column: span 4; }
+    .gallery-item:nth-child(3) { grid-column: span 3; }
+    .gallery-item:nth-child(4) { grid-column: span 3; }
+    .gallery-item:nth-child(5) { grid-column: span 4; }
+    .gallery-item:nth-child(6) { grid-column: span 5; }
+
+    .gallery-placeholder {
+      width: 100%;
+      background: var(--burgundy);
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .gallery-item:nth-child(1) .gallery-placeholder { aspect-ratio: auto; height: 100%; min-height: 400px; }
+    .gallery-item:nth-child(2) .gallery-placeholder,
+    .gallery-item:nth-child(5) .gallery-placeholder { aspect-ratio: 4/3; }
+
+    .gallery-item:hover .gallery-placeholder { transform: scale(1.04); }
+
+    .gallery-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    .gallery-item:nth-child(1) .gallery-placeholder::before  { background: linear-gradient(135deg, #5C1A1A, #3D0E0E); }
+    .gallery-item:nth-child(2) .gallery-placeholder::before  { background: linear-gradient(135deg, #7A2828, #5C1A1A); }
+    .gallery-item:nth-child(3) .gallery-placeholder::before  { background: linear-gradient(135deg, #4A3520, #2E1F0F); }
+    .gallery-item:nth-child(4) .gallery-placeholder::before  { background: linear-gradient(135deg, #8C6A3F, #4A3520); }
+    .gallery-item:nth-child(5) .gallery-placeholder::before  { background: linear-gradient(135deg, #3D0E0E, #7A2828); }
+    .gallery-item:nth-child(6) .gallery-placeholder::before  { background: linear-gradient(135deg, #2E1F0F, #5C1A1A); }
+
+    .gallery-placeholder-icon {
+      position: relative;
+      z-index: 1;
+      font-size: 2rem;
+      color: rgba(245,237,216,0.15);
+      pointer-events: none;
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(28,20,16,0);
+      display: flex;
+      align-items: flex-end;
+      padding: 1.5rem;
+      transition: background 0.3s;
+    }
+
+    .gallery-item:hover .gallery-overlay { background: rgba(28,20,16,0.5); }
+
+    .gallery-caption {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cream);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .gallery-item:hover .gallery-caption { opacity: 1; transform: translateY(0); }
+
+    /* =========================================
+       CONTACT
+    ========================================= */
+    .contact {
+      background: var(--burgundy-dk);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 10% 50%, rgba(184,146,42,0.07), transparent);
+    }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 6rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .contact .section-title { color: var(--cream); }
+
+    .contact-info-block {
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-info-label {
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    /* EDITABLE: contact address */
+    /* EDITABLE: contact phone */
+    /* EDITABLE: contact hours */
+    .contact-info-value {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: rgba(245,237,216,0.8);
+      line-height: 1.7;
+    }
+
+    /* FORM */
+    .form-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-style: italic;
+      color: var(--cream);
+      margin-bottom: 2rem;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(245,237,216,0.5);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(245,237,216,0.12);
+      color: var(--cream);
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      padding: 0.85rem 1.1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .form-group select option { background: var(--charcoal); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    .form-submit {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      background: var(--gold);
+      border: none;
+      padding: 1rem 2.5rem;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .form-submit:hover {
+      background: var(--gold-lt);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================
+       FOOTER
+    ========================================= */
+    footer {
+      background: var(--charcoal);
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(184,146,42,0.15);
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-style: italic;
+      color: var(--cream);
+      margin-bottom: 1rem;
+    }
+
+    .footer-tagline {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-style: italic;
+      color: rgba(245,237,216,0.3);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin: 1.5rem auto;
+    }
+
+    /* EDITABLE: footer copyright */
+    .footer-copy {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: rgba(245,237,216,0.2);
+    }
+
+    /* =========================================
+       SCROLL REVEAL
+    ========================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       RESPONSIVE
+    ========================================= */
+    @media (max-width: 900px) {
+      nav { padding: 1.25rem 1.5rem; }
+      nav.scrolled { padding: 0.85rem 1.5rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .about-image-wrap { max-width: 380px; margin: 0 auto; }
+
+      .contact-inner { grid-template-columns: 1fr; gap: 3.5rem; }
+
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-item { grid-column: span 1 !important; grid-row: span 1 !important; }
+      .gallery-item:nth-child(1) .gallery-placeholder { min-height: unset; }
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 5rem 1.25rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .about-stats { flex-direction: column; gap: 1.5rem; }
+      .gallery-grid { grid-template-columns: 1fr; padding: 0 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAV ===================== -->
+  <nav id="navbar">
+    <!-- EDITABLE: restaurant name in nav -->
+    <div class="nav-logo">Le Bouchon</div>
+    <ul class="nav-links">
+      <li><a href="#about">Notre Histoire</a></li>
+      <li><a href="#menu">La Carte</a></li>
+      <li><a href="#gallery">Galerie</a></li>
+      <li><a href="#contact" class="nav-cta">Réserver</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#about"   onclick="closeMobileNav()">Notre Histoire</a>
+    <a href="#menu"    onclick="closeMobileNav()">La Carte</a>
+    <a href="#gallery" onclick="closeMobileNav()">Galerie</a>
+    <a href="#contact" onclick="closeMobileNav()">Réserver</a>
+  </div>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">Bistrot Parisien · Depuis 1987</p>
+
+      <!-- EDITABLE: hero title -->
+      <h1 class="hero-title">Le Bouchon</h1>
+
+      <div class="hero-ornament">
+        <div class="hero-ornament-diamond"></div>
+      </div>
+
+      <!-- EDITABLE: hero tagline -->
+      <p class="hero-tagline">Une cuisine du cœur, des saveurs d'antan</p>
+
+      <!-- EDITABLE: hero CTA button text -->
+      <a href="#contact" class="hero-cta">Réserver une table</a>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Découvrir</span>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section class="about" id="about">
+    <div class="about-inner">
+
+      <div class="about-image-wrap reveal">
+        <div class="about-image-frame">
+          <div class="about-image-offset"></div>
+        </div>
+        <!-- EDITABLE: about badge text -->
+        <div class="about-offset-tag">Depuis 1987</div>
+      </div>
+
+      <div class="reveal">
+        <span class="section-label">Notre Histoire</span>
+        <h2 class="section-title">Un bistrot comme<br><em>autrefois</em></h2>
+        <div class="section-divider"><div class="section-divider-dot"></div></div>
+
+        <!-- EDITABLE: about paragraph -->
+        <p class="about-text">
+          Au cœur du Marais, <em>Le Bouchon</em> perpétue depuis 1987 la tradition du vrai bistrot parisien.
+          Ici, le temps s'écoule différemment : les banquettes en velours rouge, le zinc patiné,
+          les miroirs biseautés racontent l'histoire d'une maison qui a nourri des générations entières.
+          Notre chef, <em>Michel Arnaud</em>, revisite les classiques de la cuisine bourgeoise avec
+          une sensibilité moderne, sans jamais trahir l'essentiel — la générosité.
+        </p>
+
+        <div class="about-stats">
+          <!-- EDITABLE: about stats -->
+          <div>
+            <div class="stat-num">37</div>
+            <div class="stat-label">Années d'histoire</div>
+          </div>
+          <div>
+            <div class="stat-num">4</div>
+            <div class="stat-label">Étoiles Gault & Millau</div>
+          </div>
+          <div>
+            <div class="stat-num">48</div>
+            <div class="stat-label">Couverts</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== MENU ===================== -->
+  <section class="menu" id="menu">
+    <div class="menu-header reveal">
+      <span class="section-label">La Carte</span>
+      <h2 class="section-title">Nos Suggestions<br><em>du Moment</em></h2>
+      <div class="section-divider" style="justify-content:center;"><div class="section-divider-dot"></div></div>
+
+      <div class="menu-categories">
+        <button class="menu-tab active" onclick="switchTab('entrees', this)">Entrées</button>
+        <button class="menu-tab" onclick="switchTab('plats', this)">Plats</button>
+        <button class="menu-tab" onclick="switchTab('desserts', this)">Desserts</button>
+      </div>
+    </div>
+
+    <!-- EDITABLE: entrees section -->
+    <div class="menu-panel active" id="tab-entrees">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: entree 1 name -->
+            <span class="menu-item-name">Velouté de châtaignes</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: entree 1 price -->
+            <span class="menu-item-price">14 €</span>
+          </div>
+          <!-- EDITABLE: entree 1 description -->
+          <p class="menu-item-desc">Crème fraîche fumée, lardons croustillants, huile de truffe blanche</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: entree 2 name -->
+            <span class="menu-item-name">Terrine de foie gras maison</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: entree 2 price -->
+            <span class="menu-item-price">22 €</span>
+          </div>
+          <!-- EDITABLE: entree 2 description -->
+          <p class="menu-item-desc">Chutney de figues, brioche toastée, fleur de sel de Guérande</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: entree 3 name -->
+            <span class="menu-item-name">Escargots de Bourgogne</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: entree 3 price -->
+            <span class="menu-item-price">18 €</span>
+          </div>
+          <!-- EDITABLE: entree 3 description -->
+          <p class="menu-item-desc">Beurre persillé à l'ail, pain de campagne grillé, persillade</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITABLE: plats section -->
+    <div class="menu-panel" id="tab-plats">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: plat 1 name -->
+            <span class="menu-item-name">Bœuf bourguignon</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: plat 1 price -->
+            <span class="menu-item-price">28 €</span>
+          </div>
+          <!-- EDITABLE: plat 1 description -->
+          <p class="menu-item-desc">Mijotée 8 heures au Pinot Noir, champignons des bois, pommes purée</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: plat 2 name -->
+            <span class="menu-item-name">Sole meunière</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: plat 2 price -->
+            <span class="menu-item-price">34 €</span>
+          </div>
+          <!-- EDITABLE: plat 2 description -->
+          <p class="menu-item-desc">Beurre noisette citronné, câpres, haricots verts à la française</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: plat 3 name -->
+            <span class="menu-item-name">Confit de canard</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: plat 3 price -->
+            <span class="menu-item-price">26 €</span>
+          </div>
+          <!-- EDITABLE: plat 3 description -->
+          <p class="menu-item-desc">Sarladaises dorées au saindoux, salade frisée aux lardons</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITABLE: desserts section -->
+    <div class="menu-panel" id="tab-desserts">
+      <div class="menu-grid">
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: dessert 1 name -->
+            <span class="menu-item-name">Crème brûlée à la vanille</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: dessert 1 price -->
+            <span class="menu-item-price">11 €</span>
+          </div>
+          <!-- EDITABLE: dessert 1 description -->
+          <p class="menu-item-desc">Vanille de Madagascar, caramel au chalumeau, langue de chat</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: dessert 2 name -->
+            <span class="menu-item-name">Profiteroles au chocolat</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: dessert 2 price -->
+            <span class="menu-item-price">13 €</span>
+          </div>
+          <!-- EDITABLE: dessert 2 description -->
+          <p class="menu-item-desc">Choux maison, glace vanille, sauce chocolat chaud Valrhona</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-top">
+            <!-- EDITABLE: dessert 3 name -->
+            <span class="menu-item-name">Tarte Tatin</span>
+            <div class="menu-item-line"></div>
+            <!-- EDITABLE: dessert 3 price -->
+            <span class="menu-item-price">12 €</span>
+          </div>
+          <!-- EDITABLE: dessert 3 description -->
+          <p class="menu-item-desc">Pommes caramélisées au beurre demi-sel, crème fraîche épaisse</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GALLERY ===================== -->
+  <section class="gallery" id="gallery">
+    <div class="gallery-header reveal">
+      <span class="section-label">L'Atmosphère</span>
+      <h2 class="section-title" style="color:var(--burgundy-dk);">Le Bouchon<br><em>en images</em></h2>
+    </div>
+
+    <!-- EDITABLE: gallery images (replace placeholders with real photos) -->
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <div class="gallery-placeholder">
+          <span class="gallery-placeholder-icon">🍷</span>
+          <div class="gallery-overlay"><span class="gallery-caption">La salle principale</span></div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder">
+          <span class="gallery-placeholder-icon">🥘</span>
+          <div class="gallery-overlay"><span class="gallery-caption">Nos plats du jour</span></div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder">
+          <span class="gallery-placeholder-icon">🕯️</span>
+          <div class="gallery-overlay"><span class="gallery-caption">Ambiance du soir</span></div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder">
+          <span class="gallery-placeholder-icon">🧅</span>
+          <div class="gallery-overlay"><span class="gallery-caption">En cuisine</span></div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder">
+          <span class="gallery-placeholder-icon">🥂</span>
+          <div class="gallery-overlay"><span class="gallery-caption">Notre cave à vins</span></div>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder">
+          <span class="gallery-placeholder-icon">🌿</span>
+          <div class="gallery-overlay"><span class="gallery-caption">Terrasse d'été</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="contact" id="contact">
+    <div class="contact-inner">
+
+      <div class="reveal">
+        <span class="section-label">Nous Trouver</span>
+        <h2 class="section-title">Venez nous<br><em>rendre visite</em></h2>
+        <div class="section-divider"><div class="section-divider-dot"></div></div>
+
+        <div class="contact-info-block">
+          <div class="contact-info-label">Adresse</div>
+          <!-- EDITABLE: contact address -->
+          <div class="contact-info-value">14 rue de Bretagne<br>75003 Paris, France</div>
+        </div>
+
+        <div class="contact-info-block">
+          <div class="contact-info-label">Téléphone</div>
+          <!-- EDITABLE: contact phone -->
+          <div class="contact-info-value">+33 (0)1 42 77 33 24</div>
+        </div>
+
+        <div class="contact-info-block">
+          <div class="contact-info-label">Horaires</div>
+          <!-- EDITABLE: contact hours -->
+          <div class="contact-info-value">
+            Lun – Ven : 12h – 14h30 · 19h – 23h<br>
+            Samedi : 19h – 23h30<br>
+            Dimanche : Fermé
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <p class="form-title">Réserver une table</p>
+        <form onsubmit="handleReservation(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">Prénom</label>
+              <input type="text" id="fname" name="fname" placeholder="Marie" required />
+            </div>
+            <div class="form-group">
+              <label for="lname">Nom</label>
+              <input type="text" id="lname" name="lname" placeholder="Dupont" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Date</label>
+              <input type="date" id="date" name="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Heure</label>
+              <select id="time" name="time" required>
+                <option value="">— Choisir —</option>
+                <option>12:00</option><option>12:30</option><option>13:00</option>
+                <option>13:30</option><option>19:00</option><option>19:30</option>
+                <option>20:00</option><option>20:30</option><option>21:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="guests">Nombre de couverts</label>
+            <select id="guests" name="guests" required>
+              <option value="">— Sélectionner —</option>
+              <option>1 personne</option><option>2 personnes</option>
+              <option>3 personnes</option><option>4 personnes</option>
+              <option>5 personnes</option><option>6 personnes</option>
+              <option>7+ personnes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="message">Message (optionnel)</label>
+            <textarea id="message" name="message" placeholder="Allergie, occasion spéciale, demande particulière…"></textarea>
+          </div>
+          <button type="submit" class="form-submit">Confirmer la réservation</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer>
+    <!-- EDITABLE: footer restaurant name -->
+    <div class="footer-logo">Le Bouchon</div>
+    <!-- EDITABLE: footer tagline -->
+    <div class="footer-tagline">Une cuisine du cœur, des saveurs d'antan</div>
+    <div class="footer-divider"></div>
+    <!-- EDITABLE: footer copyright -->
+    <div class="footer-copy">© 2024 Le Bouchon · 14 rue de Bretagne, Paris 3e · Tous droits réservés</div>
+  </footer>
+
+  <!-- ===================== JS ===================== -->
+  <script>
+    /* --- Navbar scroll --- */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    /* --- Hamburger --- */
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileNav.style.display = mobileNav.style.display === 'flex' ? 'none' : 'flex';
+      requestAnimationFrame(() => mobileNav.classList.toggle('open', mobileNav.style.display === 'flex'));
+    });
+
+    function closeMobileNav() {
+      hamburger.classList.remove('open');
+      mobileNav.classList.remove('open');
+      setTimeout(() => { mobileNav.style.display = 'none'; }, 300);
+    }
+
+    /* --- Menu tabs --- */
+    function switchTab(id, btn) {
+      document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    /* --- Scroll reveal --- */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* --- Form --- */
+    function handleReservation(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.form-submit');
+      btn.textContent = 'Réservation confirmée ✓';
+      btn.style.background = '#4A7C59';
+      setTimeout(() => { btn.textContent = 'Confirmer la réservation'; btn.style.background = ''; e.target.reset(); }, 3000);
+    }
+  </script>
+
+</body>
+</html>
