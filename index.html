@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Le Bouchon — Bistrot Parisien</title>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
@@ -1205,19 +1206,19 @@
         <div class="contact-info-block">
           <div class="contact-info-label">Adresse</div>
           <!-- EDITABLE: contact address -->
-          <div class="contact-info-value">14 rue de Bretagne<br>75003 Paris, France</div>
+          <div class="contact-info-value" data-field="address">14 rue de Bretagne<br>75003 Paris, France</div>
         </div>
 
         <div class="contact-info-block">
           <div class="contact-info-label">Téléphone</div>
           <!-- EDITABLE: contact phone -->
-          <div class="contact-info-value">+33 (0)1 42 77 33 24</div>
+          <div class="contact-info-value" data-field="phone">+33 (0)1 42 77 33 24</div>
         </div>
 
         <div class="contact-info-block">
           <div class="contact-info-label">Horaires</div>
           <!-- EDITABLE: contact hours -->
-          <div class="contact-info-value">
+          <div class="contact-info-value" data-field="hours">
             Lun – Ven : 12h – 14h30 · 19h – 23h<br>
             Samedi : 19h – 23h30<br>
             Dimanche : Fermé
@@ -1323,6 +1324,67 @@
     }, { threshold: 0.1 });
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    /* --- Load content from CMS --- */
+    async function loadContent() {
+      try {
+        const res = await fetch('/_data/content.json');
+        if (!res.ok) return;
+        const d = await res.json();
+
+        // General
+        if (d.restaurant_name) {
+          document.querySelectorAll('.hero-title, .nav-logo, .footer-logo').forEach(el => el.textContent = d.restaurant_name);
+          document.title = d.restaurant_name + ' — Bistrot Parisien';
+        }
+        if (d.tagline) document.querySelectorAll('.hero-tagline, .footer-tagline').forEach(el => el.textContent = d.tagline);
+        if (d.about_text) {
+          const ab = document.querySelector('.about-text');
+          if (ab) ab.innerHTML = d.about_text.replace(/Le Bouchon/g, '<em>Le Bouchon</em>').replace(/Michel Arnaud/g, '<em>Michel Arnaud</em>');
+        }
+        if (d.address) {
+          const el = document.querySelector('.contact-info-value[data-field="address"]');
+          if (el) el.innerHTML = d.address.replace(', ', '<br>');
+        }
+        if (d.phone) {
+          const el = document.querySelector('.contact-info-value[data-field="phone"]');
+          if (el) el.textContent = d.phone;
+        }
+        if (d.hours) {
+          const el = document.querySelector('.contact-info-value[data-field="hours"]');
+          if (el) el.innerHTML = d.hours.replace(/\n/g, '<br>');
+        }
+
+        // Menu helper
+        function fillMenu(items, tabId) {
+          if (!items || !items.length) return;
+          const grid = document.querySelector('#tab-' + tabId + ' .menu-grid');
+          if (!grid) return;
+          const existing = grid.querySelectorAll('.menu-item');
+          items.forEach((item, i) => {
+            if (existing[i]) {
+              existing[i].querySelector('.menu-item-name').textContent = item.name;
+              existing[i].querySelector('.menu-item-price').textContent = item.price;
+              existing[i].querySelector('.menu-item-desc').textContent = item.desc;
+            }
+          });
+        }
+
+        fillMenu(d.entrees, 'entrees');
+        fillMenu(d.plats, 'plats');
+        fillMenu(d.desserts, 'desserts');
+
+      } catch(e) { /* use hardcoded defaults */ }
+    }
+
+    loadContent();
+
+    // Netlify Identity redirect
+    if (window.netlifyIdentity) {
+      window.netlifyIdentity.on('init', user => {
+        if (!user) window.netlifyIdentity.on('login', () => { document.location.href = '/admin/'; });
+      });
+    }
 
     /* --- Form --- */
     function handleReservation(e) {

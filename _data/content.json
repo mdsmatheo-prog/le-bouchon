@@ -1,0 +1,23 @@
+{
+  "restaurant_name": "Le Bouchon",
+  "tagline": "Une cuisine du cœur, des saveurs d'antan",
+  "about_text": "Au cœur du Marais, Le Bouchon perpétue depuis 1987 la tradition du vrai bistrot parisien. Ici, le temps s'écoule différemment : les banquettes en velours rouge, le zinc patiné, les miroirs biseautés racontent l'histoire d'une maison qui a nourri des générations entières. Notre chef, Michel Arnaud, revisite les classiques de la cuisine bourgeoise avec une sensibilité moderne, sans jamais trahir l'essentiel — la générosité.",
+  "address": "14 rue de Bretagne, 75003 Paris, France",
+  "phone": "+33 (0)1 42 77 33 24",
+  "hours": "Lun – Ven : 12h – 14h30 · 19h – 23h\nSamedi : 19h – 23h30\nDimanche : Fermé",
+  "entrees": [
+    { "name": "Velouté de châtaignes", "price": "14 €", "desc": "Crème fraîche fumée, lardons croustillants, huile de truffe blanche" },
+    { "name": "Terrine de foie gras maison", "price": "22 €", "desc": "Chutney de figues, brioche toastée, fleur de sel de Guérande" },
+    { "name": "Escargots de Bourgogne", "price": "18 €", "desc": "Beurre persillé à l'ail, pain de campagne grillé, persillade" }
+  ],
+  "plats": [
+    { "name": "Bœuf bourguignon", "price": "28 €", "desc": "Mijotée 8 heures au Pinot Noir, champignons des bois, pommes purée" },
+    { "name": "Sole meunière", "price": "34 €", "desc": "Beurre noisette citronné, câpres, haricots verts à la française" },
+    { "name": "Confit de canard", "price": "26 €", "desc": "Sarladaises dorées au saindoux, salade frisée aux lardons" }
+  ],
+  "desserts": [
+    { "name": "Crème brûlée à la vanille", "price": "11 €", "desc": "Vanille de Madagascar, caramel au chalumeau, langue de chat" },
+    { "name": "Profiteroles au chocolat", "price": "13 €", "desc": "Choux maison, glace vanille, sauce chocolat chaud Valrhona" },
+    { "name": "Tarte Tatin", "price": "12 €", "desc": "Pommes caramélisées au beurre demi-sel, crème fraîche épaisse" }
+  ]
+}

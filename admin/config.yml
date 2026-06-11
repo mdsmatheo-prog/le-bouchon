@@ -1,0 +1,46 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "images"
+public_folder: "/images"
+
+collections:
+  - name: "content"
+    label: "Contenu du site"
+    files:
+      - label: "Informations générales"
+        name: "general"
+        file: "_data/content.json"
+        format: json
+        fields:
+          - { label: "Nom du restaurant", name: "restaurant_name", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Texte À propos", name: "about_text", widget: "text" }
+          - { label: "Adresse", name: "address", widget: "string" }
+          - { label: "Téléphone", name: "phone", widget: "string" }
+          - { label: "Horaires", name: "hours", widget: "text" }
+
+          - label: "Entrées"
+            name: "entrees"
+            widget: "list"
+            fields:
+              - { label: "Nom", name: "name", widget: "string" }
+              - { label: "Prix", name: "price", widget: "string" }
+              - { label: "Description", name: "desc", widget: "string" }
+
+          - label: "Plats"
+            name: "plats"
+            widget: "list"
+            fields:
+              - { label: "Nom", name: "name", widget: "string" }
+              - { label: "Prix", name: "price", widget: "string" }
+              - { label: "Description", name: "desc", widget: "string" }
+
+          - label: "Desserts"
+            name: "desserts"
+            widget: "list"
+            fields:
+              - { label: "Nom", name: "name", widget: "string" }
+              - { label: "Prix", name: "price", widget: "string" }
+              - { label: "Description", name: "desc", widget: "string" }
